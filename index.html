@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MINE BANCO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111827;color:white;font-family:Arial;text-align:center}
+header{padding:12px;background:#172b42;color:#36ed91}
+#game{position:relative;margin:12px auto;width:95%;max-width:600px;height:340px;background:linear-gradient(#70c9e8 0 65%,#478b40 65%);overflow:hidden;border:4px solid #263d55;border-radius:12px}
+#player{position:absolute;bottom:45px;left:45%;font-size:42px}
+.target{position:absolute;bottom:45px;font-size:36px}
+#hud{position:absolute;top:8px;left:8px;text-align:left;color:#111;font-weight:bold}
+.box{background:#202d43;margin:12px;padding:15px;border-radius:12px}
+button{background:#27d58a;border:0;border-radius:8px;padding:12px;margin:5px;font-weight:bold}
+input{padding:10px;margin:5px;max-width:90%}
+#controls button{font-size:19px;min-width:65px}
+.skin img{max-width:100px;max-height:100px}
+.skin{background:#34435a;margin:8px;padding:10px;border-radius:10px}
+</style>
+</head>
+<body>
+<header>
+<h1>👑 MINE BANCO</h1>
+<p>MINECRAFT + FREE FIRE</p>
+</header>
+
+<div class="box">
+💎 Diamantes: <span id="coins">100</span> |
+❤️ Vida: <span id="life">100</span>
+<p>⭐ Nível: <span id="level">1</span></p>
+</div>
+
+<h3>🎮 CAMPO DE JOGO</h3>
+<div id="game">
+<div id="hud">ALVOS: <span id="score">0</span></div>
+<div id="player">🧍</div>
+<div id="targets"></div>
+</div>
+
+<div class="box" id="controls">
+<button onclick="move(-20)">⬅️</button>
+<button onclick="shoot()">🔫 ATIRAR</button>
+<button onclick="move(20)">➡️</button>
+<button onclick="jump()">⬆️ PULAR</button>
+</div>
+
+<div class="box">
+<h3>🎨 CRIAR SKINS</h3>
+<input id="name" placeholder="Nome da skin">
+<br>
+<input id="picture" type="file" accept="image/*">
+<br>
+<button onclick="createSkin()">CRIAR SKIN</button>
+</div>
+
+<div class="box">
+<h3>🛍️ LOJA DE SKINS</h3>
+<div id="shop">Nenhuma skin criada.</div>
+</div>
+
+<div class="box">
+<h3>🔒 MEU COFRE</h3>
+<div id="vault">Vazio</div>
+</div>
+
+<p id="msg"></p>
+
+<script>
+let coins=100,life=100,level=1,score=0;
+let x=45,skins=[],vault=[];
+const player=document.getElementById("player");
+
+function move(n){
+x=Math.max(0,Math.min(88,x+n/5));
+player.style.left=x+"%";
+}
+
+function jump(){
+player.style.transform="translateY(-45px)";
+setTimeout(()=>player.style.transform="",300);
+}
+
+function spawn(){
+let t=document.createElement("div");
+t.className="target";
+t.textContent="🎯";
+t.style.left=(Math.random()*80+5)+"%";
+document.getElementById("targets").appendChild(t);
+}
+for(let i=0;i<4;i++)spawn();
+
+function shoot(){
+let list=document.querySelectorAll(".target");
+if(!list.length)return;
+let target=list[0];
+target.remove();
+score++;
+coins+=10;
+if(score%5===0)level++;
+document.getElementById("score").textContent=score;
+update();
+spawn();
+message("🎯 Alvo acertado! +10 diamantes");
+}
+
+function createSkin(){
+let name=document.getElementById("name").value.trim();
+let file=document.getElementById("picture").files[0];
+if(!name||!file){message("Coloque nome e imagem!");return;}
+if(file.size>1000000){message("Escolha uma imagem menor que 1 MB!");return;}
+let reader=new FileReader();
+reader.onload=()=>{
+skins.push({name,image:reader.result});
+render();
+message("Skin criada!");
+};
+reader.readAsDataURL(file);
+}
+
+function buy(i){
+if(vault.includes(i))return;
+if(coins<50){message("Precisa de 50 diamantes!");return;}
+coins-=50;
+vault.push(i);
+update();
+render();
+message("Skin comprada!");
+}
+
+function update(){
+document.getElementById("coins").textContent=coins;
+document.getElementById("life").textContent=life;
+document.getElementById("level").textContent=level;
+}
+
+function render(){
+let shop=document.getElementById("shop");
+shop.innerHTML="";
+skins.forEach((s,i)=>{
+let d=document.createElement("div");
+d.className="skin";
+let img=document.createElement("img");
+img.src=s.image;
+let p=document.createElement("p");
+p.textContent=s.name;
+let b=document.createElement("button");
+b.textContent=vault.includes(i)?"COMPRADA":"COMPRAR - 50 💎";
+b.disabled=vault.includes(i);
+b.onclick=()=>buy(i);
+d.append(img,p,b);
+shop.appendChild(d);
+});
+let v=document.getElementById("vault");
+v.innerHTML="";
+if(!vault.length)v.textContent="Vazio";
+vault.forEach(i=>{
+let d=document.createElement("div");
+d.className="skin";
+let img=document.createElement("img");
+img.src=skins[i].image;
+let p=document.createElement("p");
+p.textContent=skins[i].name;
+d.append(img,p);
+v.appendChild(d);
+});
+update();
+}
+
+function message(t){
+document.getElementById("msg").textContent=t;
+}
+</script>
+</body>
+</html>
